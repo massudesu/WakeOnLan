@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">Wake on LAN</string>
+    <string name="empty_title">Nenhum dispositivo cadastrado</string>
+    <string name="empty_desc">Cadastre seu computador ou servidor para poder ligá-lo remotamente usando Wake on LAN.</string>
+    <string name="btn_add_device">Adicionar Dispositivo</string>
+    <string name="title_add_device">Novo Dispositivo</string>
+    <string name="title_edit_device">Editar Dispositivo</string>
+    <string name="hint_name">Nome do dispositivo *</string>
+    <string name="hint_mac">Endereço MAC *</string>
+    <string name="hint_ip">IP de Broadcast ou IP do PC</string>
+    <string name="hint_port">Porta UDP</string>
+    <string name="btn_save">Salvar</string>
+    <string name="btn_cancel">Cancelar</string>
+    <string name="btn_delete">Excluir</string>
+    <string name="btn_edit">Editar</string>
+    <string name="btn_wake">LIGAR DISPOSITIVO</string>
+    <string name="wake_sending">Enviando sinal...</string>
+</resources>
