@@ -32,6 +32,11 @@ Construído **em Java** com **Material Components**, **RecyclerView** e **Execut
 
 Baixe a versão mais recente na página de [Releases](https://github.com/massudesu/WakeOnLan/releases/latest).
 
+### Novidades da v1.2.0
+
+- Um dispositivo por tela: deslize para o lado para ver o card de cada dispositivo, com indicador de posição
+- Correção: os cards voltam a aparecer na tela inicial
+
 ### Novidades da v1.1.0
 
 - Botão **LIGAR TODOS**
