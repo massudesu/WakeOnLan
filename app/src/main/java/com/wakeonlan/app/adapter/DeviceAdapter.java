@@ -56,6 +56,14 @@ public class DeviceAdapter extends RecyclerView.Adapter<DeviceAdapter.DeviceView
         holder.tvName.setText(device.getName());
         holder.tvIpPort.setText(String.format("%s:%d", device.getIpAddress(), device.getPort()));
         holder.tvMac.setText(device.getFormattedMac());
+        if (device.getLastWokenAt() > 0) {
+            String when = new java.text.SimpleDateFormat("dd/MM HH:mm", java.util.Locale.getDefault())
+                    .format(new java.util.Date(device.getLastWokenAt()));
+            holder.tvLastWoken.setText("Último sinal: " + when);
+            holder.tvLastWoken.setVisibility(View.VISIBLE);
+        } else {
+            holder.tvLastWoken.setVisibility(View.GONE);
+        }
 
         holder.btnWake.setEnabled(true);
         holder.btnWake.setVisibility(View.VISIBLE);
@@ -92,7 +100,7 @@ public class DeviceAdapter extends RecyclerView.Adapter<DeviceAdapter.DeviceView
     }
 
     public static class DeviceViewHolder extends RecyclerView.ViewHolder {
-        TextView tvName, tvIpPort, tvMac;
+        TextView tvName, tvIpPort, tvMac, tvLastWoken;
         ImageButton btnMenu;
         MaterialButton btnWake;
         ProgressBar pbWaking;
@@ -102,6 +110,7 @@ public class DeviceAdapter extends RecyclerView.Adapter<DeviceAdapter.DeviceView
             tvName = itemView.findViewById(R.id.tv_device_name);
             tvIpPort = itemView.findViewById(R.id.tv_device_ip_port);
             tvMac = itemView.findViewById(R.id.tv_mac_address);
+            tvLastWoken = itemView.findViewById(R.id.tv_last_woken);
             btnMenu = itemView.findViewById(R.id.btn_menu);
             btnWake = itemView.findViewById(R.id.btn_wake);
             pbWaking = itemView.findViewById(R.id.pb_waking);

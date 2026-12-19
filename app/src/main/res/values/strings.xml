@@ -15,4 +15,6 @@
     <string name="btn_edit">Editar</string>
     <string name="btn_wake">LIGAR DISPOSITIVO</string>
     <string name="wake_sending">Enviando sinal...</string>
+    <string name="btn_wake_all">LIGAR TODOS</string>
+    <string name="btn_undo">Desfazer</string>
 </resources>

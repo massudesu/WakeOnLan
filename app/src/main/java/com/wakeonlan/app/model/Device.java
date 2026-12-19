@@ -12,6 +12,7 @@ public class Device {
     private String macAddress;
     private String ipAddress;
     private int port;
+    private long lastWokenAt;
 
     public Device(String id, String name, String macAddress, String ipAddress, int port) {
         this.id = (id == null || id.isEmpty()) ? UUID.randomUUID().toString() : id;
@@ -58,7 +59,15 @@ public class Device {
     }
 
     public void setPort(int port) {
-        this.port = port;
+        this.port = (port > 0 && port <= 65535) ? port : 9;
+    }
+
+    public long getLastWokenAt() {
+        return lastWokenAt;
+    }
+
+    public void setLastWokenAt(long lastWokenAt) {
+        this.lastWokenAt = lastWokenAt;
     }
 
     /**
@@ -68,7 +77,7 @@ public class Device {
         if (macAddress == null) return "";
         StringBuilder clean = new StringBuilder();
         for (char c : macAddress.toCharArray()) {
-            if (Character.isLetterOrDigit(c)) {
+            if (Character.digit(c, 16) != -1) {
                 clean.append(Character.toUpperCase(c));
             }
         }
@@ -91,6 +100,7 @@ public class Device {
             json.put("macAddress", macAddress);
             json.put("ipAddress", ipAddress);
             json.put("port", port);
+            json.put("lastWokenAt", lastWokenAt);
         } catch (JSONException e) {
             e.printStackTrace();
         }
@@ -103,6 +113,8 @@ public class Device {
         String mac = json.optString("macAddress", "");
         String ip = json.optString("ipAddress", "255.255.255.255");
         int port = json.optInt("port", 9);
-        return new Device(id, name, mac, ip, port);
+        Device device = new Device(id, name, mac, ip, port);
+        device.setLastWokenAt(json.optLong("lastWokenAt", 0));
+        return device;
     }
 }

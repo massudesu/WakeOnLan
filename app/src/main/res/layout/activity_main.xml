@@ -27,6 +27,28 @@
         android:layout_height="match_parent"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
+        <LinearLayout
+            android:id="@+id/ll_list_container"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_wake_all"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="16dp"
+                android:backgroundTint="@color/primary"
+                android:text="@string/btn_wake_all"
+                android:textColor="@color/white"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                app:cornerRadius="12dp"
+                app:icon="@drawable/ic_power"
+                app:iconTint="@color/white" />
+
         <!-- RecyclerView com os dispositivos cadastrados -->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rv_devices"
@@ -36,6 +58,8 @@
             android:padding="16dp"
             android:visibility="gone"
             tools:visibility="visible" />
+
+        </LinearLayout>
 
         <!-- Empty State quando não há dispositivos -->
         <LinearLayout

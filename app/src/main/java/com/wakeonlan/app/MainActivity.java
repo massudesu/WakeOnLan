@@ -29,6 +29,7 @@ public class MainActivity extends AppCompatActivity implements DeviceAdapter.OnD
     private DeviceRepository repository;
     private DeviceAdapter adapter;
     private RecyclerView rvDevices;
+    private View listContainer;
     private View emptyState;
 
     @Override
@@ -39,6 +40,7 @@ public class MainActivity extends AppCompatActivity implements DeviceAdapter.OnD
         repository = new DeviceRepository(this);
 
         rvDevices = findViewById(R.id.rv_devices);
+        listContainer = findViewById(R.id.ll_list_container);
         emptyState = findViewById(R.id.ll_empty_state);
         FloatingActionButton fabAdd = findViewById(R.id.fab_add_device);
         View btnEmptyAdd = findViewById(R.id.btn_empty_add);
@@ -48,6 +50,7 @@ public class MainActivity extends AppCompatActivity implements DeviceAdapter.OnD
         rvDevices.setAdapter(adapter);
 
         fabAdd.setOnClickListener(v -> showAddEditDialog(null));
+        findViewById(R.id.btn_wake_all).setOnClickListener(v -> wakeAllDevices());
         btnEmptyAdd.setOnClickListener(v -> showAddEditDialog(null));
 
         loadDevices();
@@ -59,10 +62,10 @@ public class MainActivity extends AppCompatActivity implements DeviceAdapter.OnD
 
         if (list.isEmpty()) {
             emptyState.setVisibility(View.VISIBLE);
-            rvDevices.setVisibility(View.GONE);
+            listContainer.setVisibility(View.GONE);
         } else {
             emptyState.setVisibility(View.GONE);
-            rvDevices.setVisibility(View.VISIBLE);
+            listContainer.setVisibility(View.VISIBLE);
         }
     }
 
@@ -136,11 +139,39 @@ public class MainActivity extends AppCompatActivity implements DeviceAdapter.OnD
                     tilMac.setError(null);
                 }
 
+                if (!WolSender.isValidTarget(ip)) {
+                    tilIp.setError("IP ou hostname inválido");
+                    valid = false;
+                } else {
+                    tilIp.setError(null);
+                }
+
+                int parsedPort = 9;
+                try {
+                    parsedPort = Integer.parseInt(portStr);
+                    if (!WolSender.isValidPort(parsedPort)) throw new NumberFormatException();
+                    tilPort.setError(null);
+                } catch (NumberFormatException e) {
+                    tilPort.setError("Porta deve ser de 1 a 65535");
+                    valid = false;
+                }
+
                 if (valid) {
-                    int port = 9;
-                    try {
-                        port = Integer.parseInt(portStr);
-                    } catch (NumberFormatException ignored) {}
+                    String normalizedMac = mac.replaceAll("[^0-9A-Fa-f]", "").toUpperCase();
+                    for (Device other : repository.getDevices()) {
+                        boolean sameDevice = existingDevice != null && other.getId().equals(existingDevice.getId());
+                        String otherMac = other.getMacAddress() == null ? ""
+                                : other.getMacAddress().replaceAll("[^0-9A-Fa-f]", "").toUpperCase();
+                        if (!sameDevice && otherMac.equals(normalizedMac)) {
+                            tilMac.setError("Já existe um dispositivo com este MAC");
+                            valid = false;
+                            break;
+                        }
+                    }
+                }
+
+                if (valid) {
+                    int port = parsedPort;
 
                     Device deviceToSave;
                     if (existingDevice != null) {
@@ -176,7 +207,12 @@ public class MainActivity extends AppCompatActivity implements DeviceAdapter.OnD
                     loadDevices();
                     Snackbar.make(findViewById(android.R.id.content),
                             "\"" + device.getName() + "\" removido.",
-                            Snackbar.LENGTH_SHORT).show();
+                            Snackbar.LENGTH_LONG)
+                            .setAction(R.string.btn_undo, v -> {
+                                repository.saveDevice(device);
+                                loadDevices();
+                            })
+                            .show();
                 })
                 .setNegativeButton(R.string.btn_cancel, null)
                 .show();
@@ -191,6 +227,9 @@ public class MainActivity extends AppCompatActivity implements DeviceAdapter.OnD
         WolSender.sendMagicPacketAsync(device, new WolSender.WolCallback() {
             @Override
             public void onSuccess() {
+                device.setLastWokenAt(System.currentTimeMillis());
+                repository.saveDevice(device);
+                loadDevices();
                 btnWake.setEnabled(true);
                 btnWake.setText(R.string.btn_wake);
                 pbWaking.setVisibility(View.GONE);
@@ -211,6 +250,30 @@ public class MainActivity extends AppCompatActivity implements DeviceAdapter.OnD
                         Snackbar.LENGTH_LONG).show();
             }
         });
+    }
+
+    private void wakeAllDevices() {
+        List<Device> devices = repository.getDevices();
+        if (devices.isEmpty()) return;
+        for (Device device : devices) {
+            WolSender.sendMagicPacketAsync(device, new WolSender.WolCallback() {
+                @Override
+                public void onSuccess() {
+                    device.setLastWokenAt(System.currentTimeMillis());
+                    repository.saveDevice(device);
+                }
+
+                @Override
+                public void onError(Exception error) {
+                    Snackbar.make(findViewById(android.R.id.content),
+                            "Erro ao acordar \"" + device.getName() + "\": " + error.getMessage(),
+                            Snackbar.LENGTH_LONG).show();
+                }
+            });
+        }
+        Snackbar.make(findViewById(android.R.id.content),
+                "⚡ Pacote mágico enviado para " + devices.size() + " dispositivo(s)!",
+                Snackbar.LENGTH_LONG).show();
     }
 
     @Override
