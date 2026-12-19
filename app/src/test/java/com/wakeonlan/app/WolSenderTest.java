@@ -18,6 +18,7 @@ public class WolSenderTest {
         assertTrue(WolSender.isValidMac("AA-BB-CC-DD-EE-FF"));
         assertTrue(WolSender.isValidMac("AABBCCDDEEFF"));
         assertTrue(WolSender.isValidMac("00:11:22:33:44:55"));
+        assertTrue(WolSender.isValidMac("AABB.CCDD.EEFF"));
     }
 
     @Test
@@ -27,6 +28,8 @@ public class WolSenderTest {
         assertFalse(WolSender.isValidMac("AA:BB:CC:DD:EE")); // 5 bytes
         assertFalse(WolSender.isValidMac("AA:BB:CC:DD:EE:FF:11")); // 7 bytes
         assertFalse(WolSender.isValidMac("GG:BB:CC:DD:EE:FF")); // G is invalid hex
+        assertFalse(WolSender.isValidMac("AA!BB!CC!DD!EE!FF")); // separador inválido
+        assertFalse(WolSender.isValidMac("AA:BB-CC:DD-EE:FF")); // separadores misturados
     }
 
     @Test
@@ -58,5 +61,25 @@ public class WolSenderTest {
                 assertEquals(macBytes[byteIdx], packet[6 + rep * 6 + byteIdx]);
             }
         }
+    }
+    @Test
+    public void isValidTarget_acceptsIpHostnameAndEmpty() {
+        assertTrue(WolSender.isValidTarget(""));
+        assertTrue(WolSender.isValidTarget(null));
+        assertTrue(WolSender.isValidTarget("255.255.255.255"));
+        assertTrue(WolSender.isValidTarget("192.168.0.255"));
+        assertTrue(WolSender.isValidTarget("meu-pc.local"));
+        assertFalse(WolSender.isValidTarget("999.168.0.1"));
+        assertFalse(WolSender.isValidTarget("192.168.0"));
+        assertFalse(WolSender.isValidTarget("ip com espacos"));
+    }
+
+    @Test
+    public void isValidPort_checksRange() {
+        assertTrue(WolSender.isValidPort(9));
+        assertTrue(WolSender.isValidPort(65535));
+        assertFalse(WolSender.isValidPort(0));
+        assertFalse(WolSender.isValidPort(65536));
+        assertFalse(WolSender.isValidPort(-1));
     }
 }
