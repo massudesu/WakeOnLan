@@ -21,7 +21,24 @@ Construído **em Java** com **Material Components**, **RecyclerView** e **Execut
   - Envia 3 pacotes a cada 50ms para garantir recepção em redes Wi-Fi.
   - Feedback visual via `Snackbar` e animação de progresso.
 - **Gerenciamento**:
-  - Menu no card para **Editar** ou **Excluir** dispositivos.
+  - Menu no card para **Editar** ou **Excluir** dispositivos, com **Desfazer** ao excluir.
+  - Botão **LIGAR TODOS** para acordar todos os dispositivos de uma vez.
+  - Card mostra quando foi o **último sinal** enviado para cada dispositivo.
+  - Validação de MAC (formatos `AA:BB:...`, `AA-BB-...`, `AABB.CCDD.EEFF` e sem separador), IP/hostname e porta, com bloqueio de MAC duplicado.
+
+---
+
+## ⬇️ Download
+
+Baixe a versão mais recente na página de [Releases](https://github.com/massudesu/WakeOnLan/releases/latest).
+
+### Novidades da v1.1.0
+
+- Botão **LIGAR TODOS**
+- Último sinal enviado exibido no card
+- Desfazer ao excluir um dispositivo
+- Validação mais rígida de MAC, IP/hostname e porta, sem MAC duplicado
+- Android 15 (targetSdk 35)
 
 ---
 
@@ -36,14 +53,14 @@ O protocolo Wake-on-LAN envia um pacote UDP especial na porta 9 (ou 7):
 
 ## 📂 Estrutura do Projeto em Java
 
-- [`MainActivity.java`](file:///g:/anti/app/src/main/java/com/wakeonlan/app/MainActivity.java) — Activity principal gerenciando a lista e os diálogos.
-- [`Device.java`](file:///g:/anti/app/src/main/java/com/wakeonlan/app/model/Device.java) — Modelo do dispositivo e serialização JSON.
-- [`WolSender.java`](file:///g:/anti/app/src/main/java/com/wakeonlan/app/network/WolSender.java) — Montagem dos 102 bytes e envio UDP Broadcast em segundo plano.
-- [`DeviceRepository.java`](file:///g:/anti/app/src/main/java/com/wakeonlan/app/repository/DeviceRepository.java) — Persistência local com SharedPreferences.
-- [`DeviceAdapter.java`](file:///g:/anti/app/src/main/java/com/wakeonlan/app/adapter/DeviceAdapter.java) — Adaptador do RecyclerView para exibição dos cards.
-- [`activity_main.xml`](file:///g:/anti/app/src/main/res/layout/activity_main.xml) — Layout principal com Toolbar, RecyclerView e Empty State.
-- [`item_device.xml`](file:///g:/anti/app/src/main/res/layout/item_device.xml) — Layout de cada card de dispositivo.
-- [`dialog_add_edit_device.xml`](file:///g:/anti/app/src/main/res/layout/dialog_add_edit_device.xml) — Diálogo de cadastro/edição.
+- [`MainActivity.java`](app/src/main/java/com/wakeonlan/app/MainActivity.java) — Activity principal gerenciando a lista e os diálogos.
+- [`Device.java`](app/src/main/java/com/wakeonlan/app/model/Device.java) — Modelo do dispositivo e serialização JSON.
+- [`WolSender.java`](app/src/main/java/com/wakeonlan/app/network/WolSender.java) — Montagem dos 102 bytes e envio UDP Broadcast em segundo plano.
+- [`DeviceRepository.java`](app/src/main/java/com/wakeonlan/app/repository/DeviceRepository.java) — Persistência local com SharedPreferences.
+- [`DeviceAdapter.java`](app/src/main/java/com/wakeonlan/app/adapter/DeviceAdapter.java) — Adaptador do RecyclerView para exibição dos cards.
+- [`activity_main.xml`](app/src/main/res/layout/activity_main.xml) — Layout principal com Toolbar, RecyclerView e Empty State.
+- [`item_device.xml`](app/src/main/res/layout/item_device.xml) — Layout de cada card de dispositivo.
+- [`dialog_add_edit_device.xml`](app/src/main/res/layout/dialog_add_edit_device.xml) — Diálogo de cadastro/edição.
 
 ---
 
