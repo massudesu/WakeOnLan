@@ -9,6 +9,7 @@ import android.widget.ProgressBar;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.PagerSnapHelper;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.button.MaterialButton;
@@ -31,6 +32,8 @@ public class MainActivity extends AppCompatActivity implements DeviceAdapter.OnD
     private RecyclerView rvDevices;
     private View listContainer;
     private View emptyState;
+    private android.widget.TextView pageIndicator;
+    private LinearLayoutManager layoutManager;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -42,11 +45,20 @@ public class MainActivity extends AppCompatActivity implements DeviceAdapter.OnD
         rvDevices = findViewById(R.id.rv_devices);
         listContainer = findViewById(R.id.ll_list_container);
         emptyState = findViewById(R.id.ll_empty_state);
+        pageIndicator = findViewById(R.id.tv_page_indicator);
         FloatingActionButton fabAdd = findViewById(R.id.fab_add_device);
         View btnEmptyAdd = findViewById(R.id.btn_empty_add);
 
         adapter = new DeviceAdapter(this);
-        rvDevices.setLayoutManager(new LinearLayoutManager(this));
+        layoutManager = new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false);
+        rvDevices.setLayoutManager(layoutManager);
+        new PagerSnapHelper().attachToRecyclerView(rvDevices);
+        rvDevices.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrolled(RecyclerView recyclerView, int dx, int dy) {
+                updatePageIndicator();
+            }
+        });
         rvDevices.setAdapter(adapter);
 
         fabAdd.setOnClickListener(v -> showAddEditDialog(null));
@@ -67,6 +79,26 @@ public class MainActivity extends AppCompatActivity implements DeviceAdapter.OnD
             emptyState.setVisibility(View.GONE);
             listContainer.setVisibility(View.VISIBLE);
         }
+        updatePageIndicator();
+    }
+
+    private void updatePageIndicator() {
+        int count = adapter.getItemCount();
+        if (count <= 1) {
+            pageIndicator.setText(count == 1 ? "●" : "");
+            return;
+        }
+        int current = layoutManager.findFirstCompletelyVisibleItemPosition();
+        if (current == RecyclerView.NO_POSITION) {
+            current = layoutManager.findFirstVisibleItemPosition();
+        }
+        if (current == RecyclerView.NO_POSITION) current = 0;
+        StringBuilder dots = new StringBuilder();
+        for (int i = 0; i < count; i++) {
+            if (i > 0) dots.append("  ");
+            dots.append(i == current ? "●" : "○");
+        }
+        pageIndicator.setText(dots.toString());
     }
 
     private void showAddEditDialog(Device existingDevice) {

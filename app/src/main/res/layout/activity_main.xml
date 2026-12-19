@@ -53,11 +53,20 @@
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rv_devices"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
             android:clipToPadding="false"
-            android:padding="16dp"
-            android:visibility="gone"
-            tools:visibility="visible" />
+            android:padding="16dp" />
+
+            <TextView
+                android:id="@+id/tv_page_indicator"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="96dp"
+                android:gravity="center"
+                android:textColor="@color/text_secondary"
+                android:textSize="14sp"
+                tools:text="● ○ ○" />
 
         </LinearLayout>
 
