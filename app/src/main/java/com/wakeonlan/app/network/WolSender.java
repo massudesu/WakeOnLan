@@ -21,25 +21,38 @@ public class WolSender {
     }
 
     /**
-     * Valida se a string representa um endereço MAC válido (12 dígitos hexadecimais).
+     * Valida se a string representa um endereço MAC válido.
+     * Formatos aceitos: AA:BB:CC:DD:EE:FF, AA-BB-CC-DD-EE-FF,
+     * AABB.CCDD.EEFF (Cisco) e AABBCCDDEEFF (sem separador).
      */
     public static boolean isValidMac(String mac) {
         if (mac == null) return false;
-        StringBuilder clean = new StringBuilder();
-        for (char c : mac.toCharArray()) {
-            if (Character.isLetterOrDigit(c)) {
-                clean.append(c);
+        String value = mac.trim();
+        return value.matches("(?i)([0-9a-f]{2}:){5}[0-9a-f]{2}")
+                || value.matches("(?i)([0-9a-f]{2}-){5}[0-9a-f]{2}")
+                || value.matches("(?i)([0-9a-f]{4}\\.){2}[0-9a-f]{4}")
+                || value.matches("(?i)[0-9a-f]{12}");
+    }
+
+    /**
+     * Valida um IPv4 (ex: 192.168.0.255) ou um hostname simples.
+     * Campo vazio é aceito e significa broadcast 255.255.255.255.
+     */
+    public static boolean isValidTarget(String target) {
+        if (target == null || target.trim().isEmpty()) return true;
+        String value = target.trim();
+        if (value.matches("\\d{1,3}(\\.\\d{1,3}){3}")) {
+            for (String part : value.split("\\.")) {
+                if (Integer.parseInt(part) > 255) return false;
             }
+            return true;
         }
-        if (clean.length() != 12) return false;
-        for (int i = 0; i < clean.length(); i++) {
-            char c = clean.charAt(i);
-            boolean isHex = (c >= '0' && c <= '9') ||
-                            (c >= 'a' && c <= 'f') ||
-                            (c >= 'A' && c <= 'F');
-            if (!isHex) return false;
-        }
-        return true;
+        return value.matches("(?i)[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*");
+    }
+
+    /** Valida uma porta UDP (1 a 65535). */
+    public static boolean isValidPort(int port) {
+        return port > 0 && port <= 65535;
     }
 
     /**
@@ -51,7 +64,7 @@ public class WolSender {
         }
         StringBuilder clean = new StringBuilder();
         for (char c : mac.toCharArray()) {
-            if (Character.isLetterOrDigit(c)) {
+            if (Character.digit(c, 16) != -1) {
                 clean.append(c);
             }
         }
