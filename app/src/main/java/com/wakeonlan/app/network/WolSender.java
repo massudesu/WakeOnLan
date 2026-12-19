@@ -47,7 +47,7 @@ public class WolSender {
             }
             return true;
         }
-        return value.matches("(?i)[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*");
+        return !value.matches("[0-9.]+") && value.matches("(?i)[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*");
     }
 
     /** Valida uma porta UDP (1 a 65535). */
